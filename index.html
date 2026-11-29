@@ -624,11 +624,11 @@ td input[type=number]::-webkit-inner-spin-button,td input[type=number]::-webkit-
 .s-mute{opacity:.55}
 .s-ol-sm{font-size:1.55cqw;line-height:1.5;font-weight:500;padding-inline-start:2.4cqw}
 .s-ol-sm li{margin-bottom:.6cqw}
-.s-brief .s-card{font-size:1.45cqw;max-height:30cqw;overflow:hidden}
+.s-brief .s-card{font-size:1.45cqw}
 .s-dark .s-small{color:#EAF0EA}
 .s-card-d b{color:#C8F169}
 .s-opener{font-size:2cqw;line-height:1.4;font-weight:600;color:#fff;max-width:80cqw;margin:0}
-.s-brief.s-dark .s-card{max-height:24cqw}
+.s-brief.s-dark .s-card{}
 /* ownership */
 td.unas{box-shadow:inset 4px 0 0 var(--coral)}
 td.unas .csel.own{color:var(--ink);font-weight:700}
@@ -1967,10 +1967,12 @@ h.push(slide('','<div class="s-kicker">'+T.next+'</div><h2 class="s-h">'+E(esc(n
 openDeck(T.prop+' — '+name,h.join(''),'MediaMarket-'+name.replace(/[^\w؀-ۿ]+/g,'-')+'-proposal');
 logIt('sales','edited','a deal deck for '+name,r.id||'');save();}
 var deckOv=document.getElementById('deckOv'),deckTitle='';
-function openDeck(t,html,file){deckTitle=file;document.getElementById('deckName').textContent=t;document.getElementById('deckPages').innerHTML=html;deckOv.hidden=false;document.body.style.overflow='hidden';deckOv.scrollTop=0;document.getElementById('deckClose').focus();}
+function openDeck(t,html,file){deckTitle=file;document.getElementById('deckName').textContent=t;document.getElementById('deckPages').innerHTML=html;deckOv.hidden=false;document.body.style.overflow='hidden';deckOv.scrollTop=0;fitDeck();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitDeck);document.getElementById('deckClose').focus();}
+/* shrink a slide's content until it fits above the footer (long AI text) */
+function fitDeck(){[].forEach.call(document.querySelectorAll('#deckPages .s-in'),function(i){i.style.zoom='';var over=function(){var r=i.getBoundingClientRect();if(!r.height)return false;var lim=r.bottom-parseFloat(getComputedStyle(i).paddingBottom||0)*(parseFloat(i.style.zoom)||1)+2,lb=0;[].forEach.call(i.children,function(e){lb=Math.max(lb,e.getBoundingClientRect().bottom);});return lb>lim;};var z=1;while(z>0.55&&over()){z=Math.round((z-0.05)*100)/100;i.style.zoom=z;}});}
 document.getElementById('deckClose').addEventListener('click',function(){deckOv.hidden=true;document.body.style.overflow='';});
-document.getElementById('deckPrint').addEventListener('click',function(){var old=document.title;document.title=deckTitle;document.body.classList.add('deck-printing');
-setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('deck-printing');document.title=old;},500);},50);});
+document.getElementById('deckPrint').addEventListener('click',function(){var old=document.title;document.title=deckTitle;document.body.classList.add('deck-printing');fitDeck();
+setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('deck-printing');document.title=old;fitDeck();},500);},50);});
 
 /* --- sales dashboard --- */
 var dashPeriod='quarter';
@@ -2267,12 +2269,12 @@ if(got){bb.src='Company website · '+briefDay();}keepBrief();renderBrief();docum
 document.getElementById('bfPrompt').addEventListener('click',function(){var rr=dealById(briefDeal),n=(rr?rr.name:(document.getElementById('bfName')||{}).value)||'[company name]',w=document.getElementById('bfWeb').value.trim();
 var p='I sell outdoor advertising (billboards) in Egypt for Media Market. I am about to call or visit the company "'+n.trim()+'"'+(rr&&rr.industry?' ('+rr.industry+')':'')+(rr&&rr.loc?', located in '+rr.loc:'')+(w?', website '+w:'')+'.\n'+
 'Give me a short sales brief. Reply ONLY with the 13 lines below, in this order, each line starting with its label and a colon, with no intro and no extra text. Keep the labels in English. Write "unknown" when you are not sure. Do not invent numbers; mark estimates with "about".\n'+
-'SIZE: Small, Medium or Large\nSTAFF: number of employees\nBRANCHES: number of branches or projects\nFOUNDED: year\nAREAS: cities or areas where they operate\nSTRENGTHS: what makes them different, main products or projects\nAUDIENCE: who their customers are\nNEWS: recent launches, new branches or projects (with month and year)\nCOMPETITORS: main competitors, and which of them advertise on billboards\nSEASON: their best selling seasons\nOPENER: one opening line for my call\nQUESTIONS: 3 questions to ask them, separated by " | "\nOBJECTIONS: 3 likely objections with a short answer each, as "objection → answer", separated by " | "';
+'SIZE: Small, Medium or Large\nSTAFF: number of employees\nBRANCHES: number of branches or projects\nFOUNDED: year\nAREAS: cities or areas where they operate\nSTRENGTHS: 6 to 8 points separated by " | ". First what makes this company different (main products, projects, reputation), then general strengths that fit any company in their industry, each general one ending with "(general)"\nAUDIENCE: who their customers are\nNEWS: recent launches, new branches or projects (with month and year)\nCOMPETITORS: main competitors, and which of them advertise on billboards\nSEASON: their best selling seasons\nOPENER: one opening line for my call\nQUESTIONS: 3 questions to ask them, separated by " | "\nOBJECTIONS: 3 likely objections with a short answer each, as "objection → answer", separated by " | "';
 copyText(p).then(function(){document.getElementById('bfMsg').textContent='Prompt copied. Paste it in ChatGPT or Gemini, then paste the answer below and press “Fill the brief”.';document.getElementById('bfPasteBox').open=true;});});
 document.getElementById('bfFill').addEventListener('click',function(){var t=document.getElementById('bfPaste').value,bb=briefOf(),last=null,n=0;
 t.split(/\r?\n/).forEach(function(line){var m=line.replace(/[*_#`]/g,'').match(/^\s*(?:[-•]|\d+[\.\)])?\s*([A-Za-z\u0600-\u06ff][A-Za-z\u0600-\u06ff \/]{1,24}?)\s*[:：]\s*(.*)$/);var k=m&&BKEYS[m[1].trim().toUpperCase()];
 if(k){last=k;var v=m[2].trim();if(/^unknown\.?$/i.test(v)||/^غير معروف/.test(v))v='';if(k==='size'){var s=v.toLowerCase();v=/large|كبير/.test(s)?'large':/medium|متوسط/.test(s)?'medium':/small|صغير/.test(s)?'small':'';}
-if(k==='questions'||k==='objections')v=v.split(/\s*\|\s*/).filter(Boolean).join('\n');if(v){bb[k]=v;n++;}}
+if(k==='questions'||k==='objections'||k==='strengths')v=v.split(/\s*\|\s*/).filter(Boolean).join('\n');if(v){bb[k]=v;n++;}}
 else if(last&&line.trim()&&last!=='size'){var c=line.trim().replace(/^[-•\d\.\)\s]+/,'');if(c)bb[last]=(bb[last]?bb[last]+'\n':'')+c;}});
 if(!n){if(!t.trim()){document.getElementById('bfMsg').textContent='Paste the AI answer first.';return;}var g=briefGuess(t,bb);bb.src='AI answer, check before quoting · '+briefDay();keepBrief();renderBrief();
 document.getElementById('bfMsg').textContent='The answer had no labels, so I filled what I could find and put the text in Strengths. For a full brief, press “Copy AI prompt” and paste that prompt in the AI as it is.';return;}
